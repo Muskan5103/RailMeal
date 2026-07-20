@@ -1,0 +1,156 @@
+{% extends "restaurants/restaurant_base.html" %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4">
+        📜 Restaurant Order History
+    </h2>
+
+    <!-- Desktop Table -->
+    <div class="desktop-history">
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Station</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for order in orders %}
+
+                    <tr>
+
+                        <td>#{{ order.id }}</td>
+
+                        <td>{{ order.name }}</td>
+
+                        <td>{{ order.station }}</td>
+
+                        <td>₹{{ order.total_amount }}</td>
+
+                        <td>
+
+                            <span class="badge bg-success">
+
+                                {{ order.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ order.created_at|date:"d M Y H:i" }}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="text-center">
+
+                            No delivered orders yet.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="mobile-history">
+
+        {% for order in orders %}
+
+        <div class="history-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="mb-0">
+
+                    Order #{{ order.id }}
+
+                </h5>
+
+                <span class="badge bg-success">
+
+                    {{ order.status }}
+
+                </span>
+
+            </div>
+
+            <p>
+
+                <strong>Customer:</strong>
+
+                {{ order.name }}
+
+            </p>
+
+            <p>
+
+                <strong>Station:</strong>
+
+                {{ order.station }}
+
+            </p>
+
+            <p>
+
+                <strong>Amount:</strong>
+
+                ₹{{ order.total_amount }}
+
+            </p>
+
+            <p class="mb-0">
+
+                <strong>Date:</strong>
+
+                {{ order.created_at|date:"d M Y H:i" }}
+
+            </p>
+
+        </div>
+
+        {% empty %}
+
+        <div class="alert alert-info">
+
+            No delivered orders yet.
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

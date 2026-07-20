@@ -1,0 +1,508 @@
+{% extends "restaurants/restaurant_base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h2 class="dashboard-title">
+        Restaurant Dashboard
+    </h2>
+    {% if staff.restaurant.is_open %}
+
+        <a href="{% url 'toggle_restaurant_status' %}"
+           class="btn btn-danger">
+
+            🔴 Close Restaurant
+
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'toggle_restaurant_status' %}"
+           class="btn btn-success">
+
+            🟢 Open Restaurant
+
+        </a>
+
+    {% endif %}
+    <p class="dashboard-subtitle">
+        Welcome back, {{ staff.user.username }} 👋
+        Here's today's restaurant activity.
+    </p>
+
+    <div class="stats-row">
+
+        <div class="stat-card">
+            <div class="icon">📦</div>
+            <h3>{{ total_orders }}</h3>
+            <p>Total Orders</p>
+        </div>
+
+        <div class="stat-card pending">
+            <div class="icon">🟡</div>
+            <h3>{{ pending_orders }}</h3>
+            <p>Pending</p>
+        </div>
+
+        <div class="stat-card preparing">
+            <div class="icon">👨‍🍳</div>
+            <h3>{{ preparing_orders }}</h3>
+            <p>Preparing</p>
+        </div>
+
+        <div class="stat-card ready">
+            <div class="icon">🍴</div>
+            <h3>{{ ready_orders }}</h3>
+            <p>Ready</p>
+        </div>
+
+    </div>
+
+
+    <div class="stats-row second-row">
+
+        <div class="stat-card delivered">
+            <div class="icon">🚚</div>
+            <h3>{{ delivered_today }}</h3>
+            <p>Delivered Today</p>
+        </div>
+
+        <div class="stat-card earnings">
+            <div class="icon">💰</div>
+            <h3>₹{{ today_earnings }}</h3>
+            <p>Today's Earnings</p>
+        </div>
+
+        <div class="stat-card month">
+            <div class="icon">📈</div>
+            <h3>₹{{ month_earnings }}</h3>
+            <p>This Month</p>
+
+        </div>
+        <div class="stat-card restaurant-status">
+
+    <div class="icon">
+        {% if staff.restaurant.is_open %}
+            🟢
+        {% else %}
+            🔴
+        {% endif %}
+    </div>
+
+    <h3>
+        {% if staff.restaurant.is_open %}
+            OPEN
+        {% else %}
+            CLOSED
+        {% endif %}
+    </h3>
+
+    <p>Restaurant Status</p>
+
+</div>
+
+    </div>
+    <div class="desktop-table">
+        <div class="table-card">
+
+            <div class="table-responsive">
+
+                <table class="restaurant-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Station</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+
+                            <td data-label="Order">
+                                <a href="{% url 'restaurant_order_detail' order.id %}">
+                                    #{{ order.id }}
+                                </a>
+                            </td>
+
+                            <td data-label="Customer">{{ order.name }}</td>
+
+                            <td data-label="Station">{{ order.station }}</td>
+
+                            <td data-label="Total">₹{{ order.total_amount }}</td>
+
+                            <td data-label="Status">
+
+                                {% if order.status == "Pending" %}
+                                <span class="status pending">{{ order.status }}</span>
+
+                                {% elif order.status == "Accepted" %}
+                                <span class="status accepted">{{ order.status }}</span>
+
+                                {% elif order.status == "Preparing" %}
+                                <span class="status preparing">{{ order.status }}</span>
+
+                                {% elif order.status == "Ready" %}
+                                <span class="status ready">{{ order.status }}</span>
+
+                                {% elif order.status == "Delivered" %}
+                                <span class="status delivered">{{ order.status }}</span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Action">
+
+                                {% if order.status == "Pending" %}
+
+                                <a href="{% url 'accept_order' order.id %}" class="accept-btn">
+                                    Accept
+                                </a>
+
+                                {% elif order.status == "Accepted" %}
+
+                                <a href="{% url 'preparing_order' order.id %}" class="prepare-btn">
+                                    Prepare
+                                </a>
+                                {% elif order.status == "Preparing" %}
+
+                                <a href="{% url 'ready_order' order.id %}" class="ready-btn">
+                                    Ready
+                                </a>
+
+                                {% elif order.status == "Ready" %}
+
+                                {% if not order.delivery_partner %}
+
+                                <form method="POST" action="{% url 'assign_delivery_partner' order.id %}">
+
+                                    {% csrf_token %}
+
+                                    <select name="partner_id" class="form-select mb-2" required>
+
+                                        <option value="">
+                                            Select Delivery Partner
+                                        </option>
+
+                                        {% for partner in partners %}
+
+                                        {% if partner.station|lower == order.station|lower %}
+
+                                        <option value="{{ partner.id }}">
+                                            {{ partner.name }}
+                                        </option>
+
+                                        {% endif %}
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <button class="btn btn-success btn-sm w-100">
+
+                                        Assign
+
+                                    </button>
+
+                                </form>
+
+                                {% else %}
+
+                                <span class="badge bg-success">
+
+                                    Assigned to
+                                    {{ order.delivery_partner.name }}
+
+                                </span>
+
+                                {% endif %}
+
+                                {% else %}
+
+                                -
+
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" style="text-align:center;padding:30px;">
+                                No Orders Found
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+       </div>
+    <div class="mobile-orders">
+
+        {% for order in orders %}
+
+        <div class="mobile-order-card">
+
+            <div class="mobile-header">
+                <h5>Order #{{ order.id }}</h5>
+
+                {% if order.status == "Pending" %}
+                <span class="status pending">{{ order.status }}</span>
+                {% elif order.status == "Accepted" %}
+                <span class="status accepted">{{ order.status }}</span>
+                {% elif order.status == "Preparing" %}
+                <span class="status preparing">{{ order.status }}</span>
+                {% elif order.status == "Ready" %}
+                <span class="status ready">{{ order.status }}</span>
+                {% elif order.status == "Delivered" %}
+                <span class="status delivered">{{ order.status }}</span>
+                {% endif %}
+
+            </div>
+
+            <p><strong>Customer:</strong> {{ order.name }}</p>
+
+            <p><strong>Station:</strong> {{ order.station }}</p>
+
+            <p><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+
+            <div class="mt-3">
+
+                {% if order.status == "Pending" %}
+
+                <a href="{% url 'accept_order' order.id %}" class="accept-btn w-100 text-center">
+                    Accept
+                </a>
+
+                {% elif order.status == "Accepted" %}
+
+                <a href="{% url 'preparing_order' order.id %}" class="prepare-btn w-100 text-center">
+                    Prepare
+                </a>
+
+                {% elif order.status == "Preparing" %}
+
+                <a href="{% url 'ready_order' order.id %}" class="ready-btn w-100 text-center">
+                    Ready
+                </a>
+
+                {% elif order.status == "Ready" %}
+
+                {% if not order.delivery_partner %}
+
+                <form method="POST" action="{% url 'assign_delivery_partner' order.id %}">
+
+                    {% csrf_token %}
+
+                    <select class="form-select mb-2" name="partner_id" required>
+
+                        <option value="">
+                            Select Delivery Partner
+                        </option>
+
+                        {% for partner in partners %}
+                        {% if partner.station|lower == order.station|lower %}
+                        <option value="{{ partner.id }}">
+                            {{ partner.name }}
+                        </option>
+                        {% endif %}
+                        {% endfor %}
+
+                    </select>
+
+                    <button class="btn btn-success w-100">
+                        Assign
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <div class="alert alert-success p-2 mb-0 text-center">
+
+                    Assigned to {{ order.delivery_partner.name }}
+
+                </div>
+
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="alert alert-info">
+
+            No Orders Found
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+ <div class="analytics-section mt-5">
+
+            <div class="row">
+
+                <div class="col-lg-6 mb-4">
+
+                    <div class="chart-card">
+
+                        <h4>📈 Daily Sales</h4>
+
+                        <canvas id="salesChart"></canvas>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-6 mb-4">
+
+                    <div class="chart-card">
+
+                        <h4>📦 Weekly Orders</h4>
+
+                        <canvas id="orderChart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-lg-6 mx-auto">
+
+                    <div class="chart-card">
+
+                        <h4>🥧 Order Status</h4>
+
+                        <canvas id="statusChart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+    new Chart(document.getElementById("salesChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: {{ sales_labels| safe }},
+
+        datasets: [{
+
+            label: "Sales",
+
+            data: {{ sales_data| safe }},
+
+        borderColor: "#0d6efd",
+
+        backgroundColor: "rgba(13,110,253,.2)",
+
+        fill: true,
+
+        tension: .4
+
+        }]
+
+    }
+
+});
+
+
+    new Chart(document.getElementById("orderChart"), {
+
+        type: "bar",
+
+        data: {
+
+            labels: {{ weekly_labels| safe }},
+
+        datasets: [{
+
+            label: "Orders",
+
+            data: {{ weekly_data| safe }},
+
+        backgroundColor: "#20c997"
+
+        }]
+
+    }
+
+});
+
+
+    new Chart(document.getElementById("statusChart"), {
+
+        type: "pie",
+
+        data: {
+
+            labels: {{ status_labels| safe }},
+
+        datasets: [{
+
+            data: {{ status_data| safe }},
+
+        backgroundColor: [
+
+            "#ffc107",
+
+            "#0dcaf0",
+
+            "#6f42c1",
+
+            "#0d6efd",
+
+            "#198754"
+
+        ]
+
+        }]
+
+    }
+
+});
+
+</script>
+<script>
+setInterval(function () {
+    location.reload();
+}, 10000); // Refresh every 10 seconds
+</script>
+{% endblock %}

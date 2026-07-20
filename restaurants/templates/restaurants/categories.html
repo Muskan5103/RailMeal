@@ -1,0 +1,147 @@
+{% extends "restaurants/restaurant_base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <h2 class="mb-3 mb-md-0">
+            📂 Categories
+        </h2>
+
+        <a href="{% url 'add_category' %}" class="btn btn-success">
+            + Add Category
+        </a>
+
+    </div>
+
+    <!-- Desktop Table -->
+
+    <div class="desktop-category">
+
+        <div class="table-card">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for category in categories %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ category.name }}</td>
+
+                            <td>
+
+                                <a href="{% url 'edit_category' category.id %}"
+                                   class="btn btn-warning btn-sm">
+
+                                    Edit
+
+                                </a>
+
+                                <a href="{% url 'delete_category' category.id %}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Delete this category?')">
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="3" class="text-center">
+
+                                No Categories Found
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Mobile Cards -->
+
+    <div class="mobile-category">
+
+        {% for category in categories %}
+
+        <div class="category-card">
+
+            <h4>{{ category.name }}</h4>
+
+            <p>
+
+                <strong>Category #{{ forloop.counter }}</strong>
+
+            </p>
+
+            <div class="d-grid gap-2 mt-3">
+
+                <a href="{% url 'edit_category' category.id %}"
+                   class="btn btn-warning">
+
+                    ✏ Edit
+
+                </a>
+
+                <a href="{% url 'delete_category' category.id %}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Delete this category?')">
+
+                    🗑 Delete
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="alert alert-info">
+
+            No Categories Found.
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

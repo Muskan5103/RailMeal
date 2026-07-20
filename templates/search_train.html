@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Search Train
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<h2>Search Train</h2>
+
+<form action="{% url 'train_result' %}" method="GET">
+
+<input
+type="text"
+name="query"
+class="form-control"
+placeholder="Train Number">
+
+<br>
+
+<button class="btn btn-primary">
+Search
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

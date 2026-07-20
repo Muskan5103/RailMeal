@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Confirm Order
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="text-center mb-5">
+        ✅ Confirm Your Order
+    </h2>
+
+    <div class="row">
+
+        <!-- Delivery Details -->
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0 rounded-4 p-4">
+
+                <h4 class="mb-4">
+                    Delivery Details
+                </h4>
+
+                <table class="table">
+
+                    <tr>
+                        <th>Name</th>
+                        <td>{{ checkout.name }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ checkout.phone }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Train Number</th>
+                        <td>{{ checkout.train_number }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Coach</th>
+                        <td>{{ checkout.coach }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Seat</th>
+                        <td>{{ checkout.seat }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Station</th>
+                        <td>{{ checkout.station }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Payment</th>
+                        <td>
+                            Cash On Delivery
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Instructions</th>
+                        <td>{{ checkout.instructions }}</td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+
+    <div class="card shadow border-0 rounded-4 p-4 sticky-top">
+
+        <h4>Order Summary</h4>
+
+        <hr>
+
+        {% for item in cart_items %}
+
+        <div class="d-flex justify-content-between mb-2">
+
+            <span>
+                {{ item.food.name }} × {{ item.quantity }}
+            </span>
+
+            <span>
+                ₹{{ item.total_price }}
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+        <hr>
+
+        {% if coupon %}
+
+        <div class="alert alert-success py-2">
+
+            <strong>🎁 Coupon Applied</strong><br>
+
+            <span class="fw-bold">{{ coupon.code }}</span>
+
+            ({{ coupon.discount }}% OFF)
+
+        </div>
+
+        {% endif %}
+
+        <div class="d-flex justify-content-between mb-2">
+
+            <span>Subtotal</span>
+
+            <span>₹{{ subtotal }}</span>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 text-danger">
+
+            <span>Discount</span>
+
+            <span>-₹{{ discount }}</span>
+
+        </div>
+
+        <hr>
+
+        <div class="d-flex justify-content-between">
+
+            <h4>Total</h4>
+
+            <h4 class="text-success">
+
+                ₹{{ total }}
+
+            </h4>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button class="btn btn-success w-100 mt-4">
+
+                Confirm Order
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+    </div>
+
+</div>
+
+{% endblock %}

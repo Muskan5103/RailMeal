@@ -1,0 +1,467 @@
+
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h1 class="fw-bold mb-5">
+
+        📊 RailMeal Admin Dashboard
+
+    </h1>
+    <div class="d-flex justify-content-end mb-4">
+
+    <form method="get">
+
+        <select name="filter"
+                class="form-select"
+                onchange="this.form.submit()">
+
+            <option value="all"
+                {% if selected_filter == "all" %}selected{% endif %}>
+                All Time
+            </option>
+
+            <option value="today"
+                {% if selected_filter == "today" %}selected{% endif %}>
+                Today
+            </option>
+
+            <option value="week"
+                {% if selected_filter == "week" %}selected{% endif %}>
+                Last 7 Days
+            </option>
+
+            <option value="month"
+                {% if selected_filter == "month" %}selected{% endif %}>
+                This Month
+            </option>
+
+            <option value="year"
+                {% if selected_filter == "year" %}selected{% endif %}>
+                This Year
+            </option>
+
+        </select>
+
+    </form>
+
+</div>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_orders }}</h2>
+
+                <p>Total Orders</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_customers }}</h2>
+
+                <p>Customers</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_restaurants }}</h2>
+
+                <p>Restaurants</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_delivery }}</h2>
+
+                <p>Delivery Partners</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_food }}</h2>
+
+                <p>Food Items</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ total_station }}</h2>
+
+                <p>Stations</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>₹{{ total_revenue }}</h2>
+
+                <p>Total Revenue</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4">
+
+                <h2>{{ average_rating }}</h2>
+
+                <p>Average Rating</p>
+
+            </div>
+
+        </div>
+
+    </div>
+    <div class="row mt-5">
+
+        <div class="col-lg-8 mb-4">
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-body">
+
+                    <h4 class="mb-4">
+                        📈 Revenue (Last 7 Days)
+                    </h4>
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4 mb-4">
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-body">
+
+                    <h4 class="mb-4">
+                        🥧 Order Status
+                    </h4>
+
+                    <canvas id="statusChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <div class="card shadow border-0 rounded-4 mt-5">
+
+<div class="card-header bg-primary text-white">
+
+<h4>🏆 Top Restaurants</h4>
+
+</div>
+
+<div class="table-responsive dashboard-table">
+    <table class="table table-hover align-middle mb-0">
+
+<thead>
+
+<tr>
+
+<th>Restaurant</th>
+<th>Orders</th>
+<th>Revenue</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for restaurant in top_restaurants %}
+
+<tr>
+
+<td>{{ restaurant.name }}</td>
+
+<td>{{ restaurant.total_orders|default:0 }}</td>
+
+<td>₹{{ restaurant.revenue|default:0 }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+<div class="card shadow border-0 rounded-4 mt-4">
+
+<div class="card-header bg-success text-white">
+
+<h4>🍔 Top Selling Foods</h4>
+
+</div>
+
+<div class="table-responsive dashboard-table">
+    <table class="table table-hover align-middle mb-0">
+
+<thead>
+
+<tr>
+
+<th>Food</th>
+
+<th>Restaurant</th>
+
+<th>Sold</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for food in top_foods %}
+
+<tr>
+
+<td>{{ food.name }}</td>
+
+<td>{{ food.restaurant.name }}</td>
+
+<td>{{ food.sold|default:0 }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+<div class="card shadow border-0 rounded-4 mt-4">
+
+<div class="card-header bg-dark text-white">
+
+<h4>📜 Recent Orders</h4>
+
+</div>
+
+<div class="table-responsive dashboard-table">
+    <table class="table table-hover align-middle mb-0">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Customer</th>
+
+<th>Restaurant</th>
+
+<th>Amount</th>
+
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for order in recent_orders %}
+
+<tr>
+
+<td>#{{ order.id }}</td>
+
+<td>{{ order.user.username }}</td>
+
+<td>{{ order.restaurant.name }}</td>
+
+<td>₹{{ order.total_amount }}</td>
+
+<td>
+
+{% if order.status == "Delivered" %}
+<span class="badge bg-success">{{ order.status }}</span>
+
+{% elif order.status == "Cancelled" %}
+<span class="badge bg-danger">{{ order.status }}</span>
+
+{% elif order.status == "Pending" %}
+<span class="badge bg-warning">{{ order.status }}</span>
+
+{% else %}
+<span class="badge bg-primary">{{ order.status }}</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+<div class="card shadow border-0 rounded-4 mt-4 mb-5">
+
+<div class="card-header bg-warning">
+
+<h4>⭐ Latest Reviews</h4>
+
+</div>
+
+<div class="card-body">
+
+{% for review in latest_reviews %}
+
+<div class="border-bottom pb-3 mb-3">
+
+<h6>
+
+{{ review.user.username }}
+
+</h6>
+
+<div>
+
+{% for i in "12345" %}
+
+{% if forloop.counter <= review.rating %}
+
+⭐
+
+{% else %}
+
+☆
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+<p class="mb-0">
+
+{{ review.review }}
+
+</p>
+
+</div>
+
+{% empty %}
+
+<p>No reviews yet.</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+    new Chart(
+        document.getElementById("revenueChart"),
+        {
+            type: "line",
+
+            data: {
+
+                labels: {{ revenue_labels| safe }},
+
+        datasets: [{
+
+            label: "Revenue",
+
+            data: {{ revenue_values| safe }},
+
+        borderWidth: 3,
+
+        fill: true,
+
+        tension: 0.4,
+
+            }]
+        }
+    }
+    );
+
+    new Chart(
+        document.getElementById("statusChart"),
+        {
+
+            type: "pie",
+
+            data: {
+
+                labels: {{ status_labels| safe }},
+
+        datasets: [{
+
+            data: {{ status_values| safe }}
+
+            }]
+        }
+    }
+    );
+
+</script>
+{% endblock %}

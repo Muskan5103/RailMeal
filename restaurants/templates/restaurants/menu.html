@@ -1,0 +1,221 @@
+{% extends "restaurants/restaurant_base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <h2 class="mb-3 mb-md-0">
+            🍽 Manage Menu
+        </h2>
+
+        <a href="{% url 'add_food' %}" class="btn btn-success">
+            + Add Food
+        </a>
+
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="desktop-menu">
+
+        <div class="table-card">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Available</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for food in foods %}
+
+                        <tr>
+
+                            <td>
+                                <img src="{{ food.image.url }}"
+                                     width="70"
+                                     height="70"
+                                     class="rounded">
+                            </td>
+
+                            <td>{{ food.name }}</td>
+
+                            <td>{{ food.category.name }}</td>
+
+                            <td>₹{{ food.price }}</td>
+
+                            <td>
+
+{% if food.available %}
+
+<a href="{% url 'toggle_food' food.id %}"
+   class="btn btn-success btn-sm">
+
+    ✓ Available
+
+</a>
+
+{% else %}
+
+<a href="{% url 'toggle_food' food.id %}"
+   class="btn btn-danger btn-sm">
+
+    ✕ Unavailable
+
+</a>
+
+{% endif %}
+
+</td>
+
+                            <td>
+
+                                <a href="{% url 'edit_food' food.id %}"
+                                   class="btn btn-warning btn-sm">
+
+                                    Edit
+
+                                </a>
+
+                                <a href="{% url 'delete_food' food.id %}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Delete this food item?')">
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center">
+
+                                No food items found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Mobile Cards -->
+
+    <div class="mobile-menu">
+
+        {% for food in foods %}
+
+        <div class="food-card">
+
+            <img src="{{ food.image.url }}"
+                 class="food-image">
+
+            <h5>{{ food.name }}</h5>
+
+            <p>
+
+                <strong>Category:</strong>
+
+                {{ food.category.name }}
+
+            </p>
+
+            <p>
+
+                <strong>Price:</strong>
+
+                ₹{{ food.price }}
+
+            </p>
+
+            <div class="mb-3">
+
+<strong>Status:</strong><br>
+
+{% if food.available %}
+
+<a href="{% url 'toggle_food' food.id %}"
+   class="btn btn-success btn-sm mt-2">
+
+    ✓ Available
+
+</a>
+
+{% else %}
+
+<a href="{% url 'toggle_food' food.id %}"
+   class="btn btn-danger btn-sm mt-2">
+
+    ✕ Unavailable
+
+</a>
+
+{% endif %}
+
+</div>
+
+            <div class="d-grid gap-2">
+
+                <a href="{% url 'edit_food' food.id %}"
+                   class="btn btn-warning">
+
+                    ✏ Edit
+
+                </a>
+
+                <a href="{% url 'delete_food' food.id %}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Delete this food item?')">
+
+                    🗑 Delete
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="alert alert-info">
+
+            No food items found.
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

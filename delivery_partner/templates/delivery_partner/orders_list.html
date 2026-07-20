@@ -1,0 +1,133 @@
+{% extends "delivery_partner/delivery_base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h1 class="dashboard-title">
+                🚚 {{ title }}
+            </h1>
+
+            <p class="dashboard-subtitle">
+                {{ orders.count }} Order{{ orders.count|pluralize }}
+            </p>
+        </div>
+
+        <a href="{% url 'delivery_dashboard' %}" class="btn btn-dark">
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    {% if orders %}
+
+    <div class="orders-grid">
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h4>
+                    Order #{{ order.id }}
+                </h4>
+
+                {% if order.status == "Ready" %}
+
+                <span class="badge bg-warning text-dark">
+                    Ready
+                </span>
+
+                {% elif order.status == "Picked Up" %}
+
+                <span class="badge bg-primary">
+                    Picked Up
+                </span>
+
+                {% elif order.status == "Out For Delivery" %}
+
+                <span class="badge bg-info text-dark">
+                    Out For Delivery
+                </span>
+
+                {% elif order.status == "Delivered" %}
+
+                <span class="badge bg-success">
+                    Delivered
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <p>
+                <strong>🍽 Restaurant:</strong>
+                {{ order.restaurant.name }}
+            </p>
+
+            <p>
+                <strong>👤 Customer:</strong>
+                {{ order.name }}
+            </p>
+
+            <p>
+                <strong>🚉 Station:</strong>
+                {{ order.station }}
+            </p>
+
+            <p>
+                <strong>🚆 Train:</strong>
+                {{ order.train_number }}
+            </p>
+
+            <p>
+                <strong>💺 Seat:</strong>
+                {{ order.coach }} - {{ order.seat }}
+            </p>
+
+            <p>
+                <strong>💰 Amount:</strong>
+                ₹{{ order.total_amount }}
+            </p>
+
+            <div class="mt-4">
+
+                <a href="{% url 'delivery_order_detail' order.id %}"
+                   class="btn btn-primary w-100">
+
+                    👁 View Details
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-info text-center mt-5">
+
+        <h4>No Orders Found</h4>
+
+        <p class="mb-0">
+            There are currently no {{ title|lower }}.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Train Result
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+{% if train %}
+
+<div class="train-header">
+
+<h2>🚆 {{ train.train_name }}</h2>
+
+<h5>Train Number : {{ train.train_number }}</h5>
+
+</div>
+
+<h3 class="station-title">
+📍 Stations
+</h3>
+
+<div class="table-responsive station-table">
+
+<table class="table mb-0">
+
+<thead>
+
+<tr>
+
+<th>Stop</th>
+
+<th>Station</th>
+
+<th>Arrival</th>
+
+<th>Departure</th>
+
+<th>Restaurants</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for route in routes %}
+
+<tr>
+
+<td>{{ route.stop_number }}</td>
+
+<td>{{ route.station.station_name }}</td>
+
+<td>{{ route.arrival_time }}</td>
+
+<td>{{ route.departure_time }}</td>
+
+<td>
+<a href="{% url 'station_restaurants' route.station.id %}?train={{ train.train_number }}"
+   class="station-btn">
+    View Restaurants
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<div class="not-found">
+
+❌ Train Not Found
+
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

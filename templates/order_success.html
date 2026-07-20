@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Order Successful
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="success-card shadow-lg p-4 rounded-4 bg-white">
+
+                <div class="text-center">
+
+                    <div class="success-icon mb-3">
+                        ✅
+                    </div>
+
+                    <h2 class="fw-bold text-success">
+                        Order Placed Successfully!
+                    </h2>
+
+                    <p class="text-muted">
+
+                        Thank you for ordering with
+                        <strong>RailMeal</strong>.
+
+                        Your delicious meal is being prepared.
+
+                    </p>
+
+                </div>
+
+                <hr>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>🆔 Order ID</h6>
+
+                        <p>#{{ order.id }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>🍽 Restaurant</h6>
+
+                        <p>{{ order.restaurant.name }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>💳 Payment</h6>
+
+                        <p>{{ order.payment_method }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>📦 Status</h6>
+
+                        <span class="badge bg-warning">
+
+                            {{ order.status }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>🚆 Train Number</h6>
+
+                        <p>{{ order.train_number }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>📍 Station</h6>
+
+                        <p>{{ order.station }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>🚪 Coach</h6>
+
+                        <p>{{ order.coach }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6>💺 Seat</h6>
+
+                        <p>{{ order.seat }}</p>
+
+                    </div>
+
+                </div>
+
+                {% if order.coupon %}
+
+                <hr>
+
+                <div class="alert alert-success">
+
+                    <h5 class="mb-3">
+
+                        🎁 Coupon Applied
+
+                    </h5>
+
+                    <p class="mb-1">
+
+                        <strong>Coupon:</strong>
+
+                        {{ order.coupon.code }}
+
+                    </p>
+
+                    <p class="mb-0">
+
+                        <strong>You Saved:</strong>
+
+                        ₹{{ order.discount_amount }}
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+                <hr>
+
+                <div class="row text-center">
+
+                    {% if order.coupon %}
+
+                    <div class="col-md-4">
+
+                        <h6>Discount</h6>
+
+                        <h4 class="text-danger">
+
+                            -₹{{ order.discount_amount }}
+
+                        </h4>
+
+                    </div>
+
+                    {% endif %}
+
+                    <div class="col-md-{% if order.coupon %}4{% else %}12{% endif %}">
+
+                        <h6>Total Paid</h6>
+
+                        <h3 class="text-success">
+
+                            ₹{{ order.total_amount }}
+
+                        </h3>
+
+                    </div>
+
+                    {% if order.coupon %}
+
+                    <div class="col-md-4">
+
+                        <h6>Estimated Delivery</h6>
+
+                        <h4 class="text-primary">
+
+                            20-30 mins
+
+                        </h4>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <hr>
+
+                <div class="d-grid gap-3 mt-4">
+
+                    <a href="{% url 'track_order' %}" class="btn btn-primary btn-lg">
+
+                        📍 Track Order
+
+                    </a>
+
+                    <a href="{% url 'order_history' %}" class="btn btn-warning btn-lg">
+
+                        📜 My Orders
+
+                    </a>
+
+                    <a href="{% url 'home' %}" class="btn btn-outline-success btn-lg">
+
+                        🍽 Continue Ordering
+
+                    </a>
+
+                    
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

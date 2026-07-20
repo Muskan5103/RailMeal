@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+RailMeal
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <h1>
+                    Order Fresh Food
+                    <br>
+                    On Your Train Journey
+                </h1>
+
+                <p>
+                    Delicious food delivered directly to your seat at your selected railway station.
+                </p>
+
+               <form action="{% url 'train_result' %}" method="GET" class="search-box">
+
+    <input
+        type="text"
+        name="query"
+        class="form-control mb-3"
+        placeholder="Enter Train Number or Train Name">
+
+    <button type="submit" class="btn btn-warning w-100">
+        Search Train
+    </button>
+
+</form>
+            </div>
+
+            <div class="col-lg-6 text-center">
+
+                <img src="{% static 'images/hero.jpg' %}"
+                     class="img-fluid hero-image">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- Popular Stations -->
+
+<section id="stations" class="container py-5">
+
+    <div class="text-center mb-5">
+
+        <h2 class="section-title">
+            🚆 Popular Stations
+        </h2>
+
+        <p class="section-subtitle">
+            Select your boarding station and discover restaurants nearby.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        {% for station in stations %}
+
+        <div class="col-md-6 col-lg-3">
+
+            <a href="{% url 'station_restaurants' station.id %}"
+               class="station-link">
+
+                <div class="card station-card h-100">
+
+                    <div class="card-body text-center">
+
+                        <div class="station-icon">
+                            🚉
+                        </div>
+
+                        <h4 class="station-name">
+                            {{ station.station_name }}
+                        </h4>
+
+                        <span class="station-code">
+                            {{ station.station_code }}
+                        </span>
+
+                        <p class="station-city mt-3">
+                            📍 {{ station.city }}
+                        </p>
+
+                        <button class="btn station-btn mt-3">
+                            View Restaurants →
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+<!-- <section class="container py-5">
+
+    <h2 class="text-center mb-4">🍕 Food Categories</h2>
+
+    <div class="row">
+
+        {% for category in categories %}
+
+        <div class="col-lg-3 col-md-4 col-6 mb-3">
+
+            <a href="{% url 'food_by_category' category.id %}" class="category-link">
+
+                <div class="card shadow text-center p-4 category-card">
+
+                    <h5>{{ category.name }}</h5>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section> -->
+<section class="container py-5">
+
+    <h2 class="text-center mb-4">
+        🍽 Featured Restaurants
+    </h2>
+
+    <div class="restaurant-wrapper">
+
+        <button class="scroll-btn left"
+                onclick="scrollRestaurants(-350)">
+            ❮
+        </button>
+
+        <div class="restaurant-container"
+             id="restaurantContainer">
+
+            {% for restaurant in restaurants %}
+
+            <div class="restaurant-item">
+
+                <a href="{% url 'restaurant_menu' restaurant.id %}"
+                   class="restaurant-link">
+
+                    <div class="card restaurant-card shadow h-100">
+
+                        <img src="{{ restaurant.image.url }}"
+                             class="card-img-top restaurant-img"
+                             alt="{{ restaurant.name }}">
+
+                        <div class="card-body text-center">
+
+                            <h5>{{ restaurant.name }}</h5>
+
+                            <p>
+                                <i class="fas fa-map-marker-alt text-danger"></i>
+                                {{ restaurant.station.station_name }}
+                            </p>
+
+                            <p>
+                                <i class="fas fa-phone text-success"></i>
+                                {{ restaurant.phone }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button class="scroll-btn right"
+                onclick="scrollRestaurants(350)">
+            ❯
+        </button>
+
+    </div>
+
+</section>
+<!-- CONTACT SECTION -->
+<section id="contact" class="contact-section">
+    <div class="container">
+        <h2>Contact Us</h2>
+        <p class="contact-subtitle">
+            Have questions? We'd love to hear from you.
+        </p>
+
+        <div class="contact-container">
+
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <h3>Get In Touch</h3>
+
+                <p>
+                    <strong>📍 Address:</strong><br>
+                    RailMeal Headquarters,<br>
+                    New Delhi, India
+                </p>
+
+                <p>
+                    <strong>📞 Phone:</strong><br>
+                    +91 98765 43210
+                </p>
+
+                <p>
+                    <strong>📧 Email:</strong><br>
+                    support@railmeal.com
+                </p>
+
+                <p>
+                    <strong>🕒 Working Hours:</strong><br>
+                    24×7 Customer Support
+                </p>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="contact-form">
+               <form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="name" placeholder="Your Name" required>
+
+    <input type="email" name="email" placeholder="Your Email" required>
+
+    <input type="text" name="subject" placeholder="Subject">
+
+    <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+
+    <button type="submit">Send Message</button>
+</form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}
+Track Order
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="text-center mb-4">
+        🚚 Track Your Order
+    </h2>
+
+    {% if order %}
+
+    <div class="card shadow-lg border-0 p-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+
+                <h3 class="order-number">
+                    Order #{{ order.id }}
+                </h3>
+
+                <p class="text-muted mb-0">
+                    {{ order.restaurant.name }}
+                </p>
+
+            </div>
+
+            <div>
+
+                {% if order.status == "Pending" %}
+                <span class="badge bg-warning fs-6">Pending</span>
+
+                {% elif order.status == "Accepted" %}
+                <span class="badge bg-primary fs-6">Accepted</span>
+
+                {% elif order.status == "Ready" %}
+                <span class="badge bg-info fs-6">Ready</span>
+
+                {% elif order.status == "Picked Up" %}
+                <span class="badge bg-secondary fs-6">Picked Up</span>
+
+                {% elif order.status == "Out For Delivery" %}
+                <span class="badge bg-dark fs-6">
+                    Out For Delivery
+                </span>
+
+                {% elif order.status == "Delivered" %}
+                <span class="badge bg-success fs-6">
+                    Delivered
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <h5>👤 Customer</h5>
+
+                <p><strong>Name:</strong> {{ order.name }}</p>
+
+                <p><strong>Phone:</strong> {{ order.phone }}</p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <h5>🚆 Journey</h5>
+
+                <p><strong>Train:</strong> {{ order.train_number }}</p>
+
+                <p><strong>Coach:</strong> {{ order.coach }}</p>
+
+                <p><strong>Seat:</strong> {{ order.seat }}</p>
+
+                <p><strong>Station:</strong> {{ order.station }}</p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h5>🍴 Ordered Items</h5>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Food</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in order_items %}
+
+                    <tr>
+
+                        <td>{{ item.food.name }}</td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>₹{{ item.price }}</td>
+
+                        <td>
+                            ₹{% widthratio item.price 1 item.quantity %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="text-end mt-3">
+
+            <h4>
+                Grand Total :
+                ₹{{ order.total_amount }}
+            </h4>
+
+        </div>
+
+        <hr>
+
+        <h4 class="mb-4">
+            📍 Delivery Progress
+        </h4>
+
+        <div class="progress-wrapper">
+
+            <div class="step {% if order.status != 'Pending' %}active{% endif %}">
+                <div class="ic">✔</div>
+                <p>Restaurant Accepted</p>
+            </div>
+
+            <div
+                class="step {% if order.status == 'Ready' or order.status == 'Picked Up' or order.status == 'Out For Delivery' or order.status == 'Delivered' %}active{% endif %}">
+                <div class="ic">🍽</div>
+                <p>Food Ready</p>
+            </div>
+
+            <div
+                class="step {% if order.status == 'Picked Up' or order.status == 'Out For Delivery' or order.status == 'Delivered' %}active{% endif %}">
+                <div class="ic">🚚</div>
+                <p>Picked Up</p>
+            </div>
+
+            <div
+                class="step {% if order.status == 'Out For Delivery' or order.status == 'Delivered' %}active{% endif %}">
+                <div class="ic">🛵</div>
+                <p>Out For Delivery</p>
+            </div>
+
+            <div class="step {% if order.status == 'Delivered' %}active{% endif %}">
+                <div class="ic">🎉</div>
+                <p>Delivered</p>
+            </div>
+
+        </div>
+
+        {% if order.delivery_partner %}
+
+        <div class="delivery-card">
+
+            <h4>🚚 Delivery Partner</h4>
+
+            <div class="partner-card">
+
+                <div class="partner-left">
+
+                    <div class="partner-avatar">
+                        👨‍💼
+                    </div>
+
+                    <div class="partner-details">
+                        <h3>{{ order.delivery_partner.user.username }}</h3>
+                        <p>{{ order.delivery_partner.phone }}</p>
+                        <span class="badge bg-success">
+                            On Duty
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+        <div class="eta-card">
+
+            <h4>⏱ Estimated Delivery</h4>
+
+            {% if order.status == "Ready" %}
+
+            <h3>15-20 Minutes</h3>
+
+            {% elif order.status == "Picked Up" %}
+
+            <h3>10-15 Minutes</h3>
+
+            {% elif order.status == "Out For Delivery" %}
+
+            <h3>5-10 Minutes</h3>
+
+            {% elif order.status == "Delivered" %}
+
+            <h3>Delivered Successfully 🎉</h3>
+
+            {% else %}
+
+            <h3>Preparing Food...</h3>
+
+            {% endif %}
+
+        </div>
+        <hr class="my-4">
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+
+        <a href="{% url 'invoice' order.id %}"
+           class="btn btn-warning w-100">
+
+            🧾 View Invoice
+
+        </a>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <a href="{% url 'invoice_pdf' order.id %}"
+           class="btn btn-success w-100">
+
+            ⬇ Download Invoice PDF
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="row g-3 mt-2">
+
+    <div class="col-md-6">
+
+        <a href="{% url 'order_history' %}"
+           class="btn btn-primary w-100">
+
+            📜 My Orders
+
+        </a>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <a href="{% url 'home' %}"
+           class="btn btn-outline-success w-100">
+
+            🍽 Continue Ordering
+
+        </a>
+
+    </div>
+
+</div>
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-warning text-center">
+
+        No orders found.
+
+    </div>
+
+    {% endif %}
+
+
+    {% if order.status == "Delivered" %}
+
+    <hr class="my-4">
+
+    <div class="text-center">
+
+        <a href="{% url 'rate_order' order.id %}" class="btn btn-warning btn-lg">
+
+            ⭐ Rate Your Delivery
+
+        </a>
+
+    </div>
+
+    {% endif %}
+</div>
+
+<script>
+
+    setTimeout(function () {
+
+        location.reload();
+
+    }, 10000);
+
+</script>
+{% endblock %}

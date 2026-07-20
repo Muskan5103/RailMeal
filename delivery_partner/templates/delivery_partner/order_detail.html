@@ -1,0 +1,293 @@
+{% extends "delivery_partner/delivery_base.html" %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <!-- Header -->
+
+    <div class="order-header">
+
+        <div>
+
+            <h2>🚚 Order #{{ order.id }}</h2>
+
+            <p class="mb-0">
+                Pickup from <strong>{{ order.restaurant.name }}</strong>
+            </p>
+
+        </div>
+
+        <span class="status-badge">
+
+            {{ order.status }}
+
+        </span>
+
+    </div>
+
+
+    <!-- Timeline -->
+
+    <div class="timeline">
+
+        <div class="step active">
+
+            Ready
+
+        </div>
+
+        <div class="step {% if order.status == 'Picked Up' or order.status == 'Out For Delivery' or order.status == 'Delivered' %}active{% endif %}">
+
+            Picked Up
+
+        </div>
+
+        <div class="step {% if order.status == 'Out For Delivery' or order.status == 'Delivered' %}active{% endif %}">
+
+            Out For Delivery
+
+        </div>
+
+        <div class="step {% if order.status == 'Delivered' %}active{% endif %}">
+
+            Delivered
+
+        </div>
+
+    </div>
+
+
+    <!-- Information -->
+
+    <div class="row g-4">
+
+        <!-- Customer -->
+
+        <div class="col-lg-4">
+
+            <div class="info-card">
+
+                <h4>👤 Customer</h4>
+
+                <hr>
+
+                <p><strong>Name</strong><br>{{ order.name }}</p>
+
+                <p><strong>Phone</strong><br>{{ order.phone }}</p>
+
+                <a href="tel:{{ order.phone }}"
+                   class="btn btn-success w-100">
+
+                    📞 Call Customer
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Restaurant -->
+
+        <div class="col-lg-4">
+
+            <div class="info-card">
+
+                <h4>🍴 Restaurant</h4>
+
+                <hr>
+
+                <p><strong>Name</strong><br>
+
+                    {{ order.restaurant.name }}
+
+                </p>
+
+                <p><strong>Station</strong><br>
+
+                    {{ order.station }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Delivery -->
+
+        <div class="col-lg-4">
+
+            <div class="info-card">
+
+                <h4>🚆 Delivery Details</h4>
+
+                <hr>
+
+                <p><strong>Train</strong><br>
+
+                    {{ order.train_number }}
+
+                </p>
+
+                <p><strong>Coach</strong><br>
+
+                    {{ order.coach }}
+
+                </p>
+
+                <p><strong>Seat</strong><br>
+
+                    {{ order.seat }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Items -->
+
+    <div class="items-card mt-4">
+
+        <h3 class="mb-4">
+
+            🍽 Ordered Items
+
+        </h3>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Food Item</th>
+
+                        <th>Qty</th>
+
+                        <th>Price</th>
+
+                        <th>Total</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for item in order_items %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ item.food.name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ item.quantity }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ item.price }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{% widthratio item.price 1 item.quantity %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- Total -->
+
+    <div class="total-card">
+
+        <span>
+
+            Grand Total
+
+        </span>
+
+        <h2>
+
+            ₹{{ order.total_amount }}
+
+        </h2>
+
+    </div>
+
+
+    <!-- Action -->
+
+    <div class="text-center mt-4">
+
+        {% if order.status == "Ready" %}
+
+        <a href="{% url 'accept_delivery' order.id %}"
+
+           class="btn btn-success btn-lg px-5">
+
+            Accept Delivery
+
+        </a>
+
+        {% elif order.status == "Picked Up" %}
+
+        <a href="{% url 'pickup_order' order.id %}"
+
+           class="btn btn-warning btn-lg px-5">
+
+            Start Delivery
+
+        </a>
+
+        {% elif order.status == "Out For Delivery" %}
+
+        <a
+href="{% url 'deliver_order' order.id %}"
+class="btn btn-success">
+
+Deliver
+
+</a>
+
+        {% else %}
+
+        <button class="btn btn-success btn-lg px-5" disabled>
+
+            ✅ Delivery Completed
+
+        </button>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "restaurants/restaurant_base.html" %}
+
+{% block content %}
+
+<div class="profile-container">
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+
+            <h2>🏪 Restaurant Profile</h2>
+
+            <p>
+                Update your restaurant information
+            </p>
+
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+
+                        Restaurant Name
+
+                    </label>
+
+                    {{ form.name }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+
+                        Phone Number
+
+                    </label>
+
+                    {{ form.phone }}
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+
+                    Address
+
+                </label>
+
+                {{ form.address }}
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+
+                    Description
+
+                </label>
+
+                {{ form.description }}
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+
+                        Opening Time
+
+                    </label>
+
+                    {{ form.opening_time }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+
+                        Closing Time
+
+                    </label>
+
+                    {{ form.closing_time }}
+
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+                <label class="form-label">
+
+                    Restaurant Image
+
+                </label>
+
+                {{ form.image }}
+
+            </div>
+
+            {% if form.instance.image %}
+
+            <div class="text-center mb-4">
+
+                <img src="{{ form.instance.image.url }}"
+                     class="profile-preview">
+
+            </div>
+
+            {% endif %}
+
+            <div class="profile-buttons">
+
+                <button class="btn btn-success">
+
+                    💾 Save Changes
+
+                </button>
+
+                <a href="{% url 'restaurant_dashboard' %}"
+                   class="btn btn-secondary">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

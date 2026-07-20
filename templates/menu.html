@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Menu
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+<!-- Category Navigation -->
+<div class="category-nav mb-4">
+
+    {% for category, foods in categories.items %}
+
+        <a href="#{{ category|slugify }}" class="category-btn">
+            {{ category }}
+        </a>
+
+    {% endfor %}
+
+</div>
+    <h2 class="text-center mb-5">
+        🍽 {{ restaurant.name }} Menu
+    </h2>
+
+    {% for category, foods in categories.items %}
+
+    <div class="mb-5">
+
+      <div id="{{ category|slugify }}"></div>
+
+<h3 class="category-title">
+    {{ category }}
+</h3>
+
+        <hr>
+
+        <div class="row">
+
+            {% for food in foods %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="card food-card h-100">
+
+                    <img src="{{ food.image.url }}"
+                         class="card-img-top food-image">
+
+                    <div class="card-body">
+
+                        <h4>{{ food.name }}</h4>
+
+                        <p>{{ food.description }}</p>
+
+                        <h5 class="text-success">
+                            ₹ {{ food.price }}
+                        </h5>
+<!-- <a href="{% url 'add_to_cart' food.id %}"
+   class="btn btn-warning w-100">
+    Add to Cart
+</a> -->
+{% if user.is_authenticated %}
+
+<form>
+    {% csrf_token %}
+
+    <button
+        type="button"
+        class="btn btn-warning w-100 add-cart-btn"
+        data-id="{{ food.id }}">
+        Add to Cart
+    </button>
+
+</form>
+
+{% else %}
+
+<a href="{% url 'login' %}?next={{ request.path }}"
+   class="btn btn-outline-primary w-100">
+    Login to Order
+</a>
+
+{% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="alert alert-warning text-center">
+        No food available.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

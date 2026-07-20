@@ -1,0 +1,324 @@
+{% extends "delivery_partner/delivery_base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+<h1 class="dashboard-title">
+
+📜 Delivery History
+
+</h1>
+
+<p class="dashboard-subtitle">
+
+All successfully delivered orders
+
+</p>
+<div class="summary-grid">
+
+    <div class="summary-card">
+        <div class="summary-icon">📦</div>
+        <h2>{{ total_deliveries }}</h2>
+        <p>Total Deliveries</p>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">💰</div>
+        <h2>₹{{ total_earnings }}</h2>
+        <p>Total Earnings</p>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">⭐</div>
+        <h2>{{ average_rating }}</h2>
+        <p>Average Rating</p>
+    </div>
+
+</div>
+
+
+<div class="search-box mb-4">
+
+    <input
+        type="text"
+        id="historySearch"
+        class="form-control"
+        placeholder="🔍 Search Order ID, Customer or Restaurant">
+
+</div>
+<div class="desktop-history">
+<div class="table-card">
+
+<div class="table-responsive">
+
+<table class="table history-table">
+
+<thead>
+
+<tr>
+
+<th>Order</th>
+
+<th>Restaurant</th>
+
+<th>Customer</th>
+
+<th>Station</th>
+
+<th>Amount</th>
+<th>Earnings</th>
+<th>Status</th>
+
+<th>Rating</th>
+
+<th>Date</th>
+
+<th></th>
+
+</tr>
+
+</thead>
+
+<tbody id="historyTable">
+
+{% for order in orders %}
+
+<tr class="history-row">
+
+<td>
+
+#{{ order.id }}
+
+</td>
+
+<td>
+
+{{ order.restaurant.name }}
+
+</td>
+
+<td>
+
+{{ order.name }}
+
+</td>
+
+<td>
+
+{{ order.station }}
+
+</td>
+
+<td>
+
+₹{{ order.total_amount }}
+
+</td>
+<td>
+
+<span class="badge bg-warning text-dark">
+
+₹40
+
+</span>
+
+</td>
+<td>
+
+<span class="badge bg-success">
+
+Delivered
+
+</span>
+
+</td>
+<td>
+
+{% if order.orderrating %}
+⭐ {{ order.orderrating.rating }}/5
+{% else %}
+<span class="text-muted">Not Rated</span>
+{% endif %}
+
+
+
+</td>
+
+<td>
+
+{{ order.updated_at|date:"d M Y H:i" }}
+
+</td>
+
+<td>
+
+<a href="{% url 'delivery_order_detail' order.id %}"
+   class="btn btn-outline-primary btn-sm rounded-pill px-3">
+
+👁 View Details
+
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="8">
+
+No Delivery History
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+</div>
+<div class="mobile-history">
+
+{% for order in orders %}
+
+<div class="history-card">
+
+    <div class="card-top">
+
+        <h5>Order #{{ order.id }}</h5>
+
+        <span class="badge bg-success">
+            Delivered
+        </span>
+
+    </div>
+
+    <hr>
+
+    <p>
+        <strong>🍽 Restaurant</strong><br>
+        {{ order.restaurant.name }}
+    </p>
+
+    <p>
+        <strong>👤 Customer</strong><br>
+        {{ order.name }}
+    </p>
+
+    <p>
+        <strong>📍 Station</strong><br>
+        {{ order.station }}
+    </p>
+
+    <div class="row">
+
+        <div class="col-6">
+
+            <p>
+
+                <strong>Amount</strong><br>
+
+                ₹{{ order.total_amount }}
+
+            </p>
+
+        </div>
+
+        <div class="col-6">
+
+            <p>
+
+                <strong>Earnings</strong><br>
+
+                ₹40
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <p>
+
+        <strong>⭐ Rating</strong><br>
+
+        {% if order.orderrating %}
+
+            {{ order.orderrating.rating }}/5
+
+        {% else %}
+
+            Not Rated
+
+        {% endif %}
+
+    </p>
+
+    <p>
+
+        <strong>📅 Date</strong><br>
+
+        {{ order.updated_at|date:"d M Y H:i" }}
+
+    </p>
+
+    <a href="{% url 'delivery_order_detail' order.id %}"
+       class="btn btn-primary w-100">
+
+        👁 View Details
+
+    </a>
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-info">
+
+No Delivery History
+
+</div>
+
+{% endfor %}
+
+</div>
+</div>
+
+
+<script>
+
+const search = document.getElementById("historySearch");
+
+search.addEventListener("keyup", function(){
+
+    let value = this.value.toLowerCase();
+
+    document.querySelectorAll(".history-row").forEach(function(row){
+
+        if(row.innerText.toLowerCase().includes(value)){
+
+            row.style.display = "";
+
+        }
+
+        else{
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+});
+
+</script>
+{% endblock %}

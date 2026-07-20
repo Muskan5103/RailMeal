@@ -1,0 +1,234 @@
+{% extends "delivery_partner/delivery_base.html" %}
+
+{% block content %}
+
+<h1 class="dashboard-title">
+
+    Delivery Dashboard
+
+</h1>
+
+<p class="subtitle">
+
+Welcome back {{ partner.user.first_name|default:partner.user.username }} 👋
+
+</p>
+
+
+<div class="stats">
+<a href="#available-orders" class="card-link">
+    <div class=" card stat-card available-card">
+        <div class="icon">📦</div>
+
+        <h2>{{ available_count }}</h2>
+
+        <p>Available Orders</p>
+    </div>
+</a>
+
+<a href="{% url 'active_orders' %}" class="card-link">
+    <div class="card stat-card orange">
+
+        <div class="icon">🚚</div>
+
+        <h2>{{ active_count }}</h2>
+
+        <p>Active Deliveries</p>
+
+    </div>
+</a>
+
+
+<a href="{% url 'delivery_history' %}" class="card-link">
+    <div class="card stat-card green">
+
+        <div class="icon">✅</div>
+
+        <h2>{{ delivered_count }}</h2>
+
+        <p>Delivered</p>
+
+    </div>
+</a>
+
+<a href="{% url 'delivery_earnings' %}" class="card-link">
+    <div class="card stat-card purple">
+
+        <div class="icon">💰</div>
+
+        <h2>₹{{ today_earnings }}</h2>
+
+        <p>Today's Earnings</p>
+
+    </div>
+ </a>
+ 
+ 
+ <a href="{% url 'picked_orders' %}" class="card-link">
+<div class="card stat-card orange">
+
+    <div class="icon">🛵</div>
+
+    <h2>{{ picked_count }}</h2>
+
+    <p>Picked Up</p>
+
+</div>
+</a>
+
+<a href="{% url 'out_for_delivery' %}" class="card-link">
+<div class="card stat-card purple">
+
+    <div class="icon">🚚</div>
+
+    <h2>{{ out_count }}</h2>
+
+    <p>Out For Delivery</p>
+
+</div>
+</a>
+
+
+</div>
+
+
+<h3 id="available-orders" class="section-title">
+
+Available Orders
+
+</h3>
+
+
+<div class="orders-grid">
+
+{% for order in available_orders %}
+
+<div class="order-card">
+
+<h4>
+
+Order #{{ order.id }}
+
+</h4>
+
+<p>
+
+<b>Restaurant:</b>
+
+{{ order.restaurant.name }}
+
+</p>
+
+<p>
+
+<b>Customer:</b>
+
+{{ order.name }}
+
+</p>
+
+<p>
+
+<b>Station:</b>
+
+{{ order.station }}
+
+</p>
+
+<p>
+
+<b>Total:</b>
+
+₹{{ order.total_amount }}
+
+</p>
+<a href="{% url 'delivery_order_detail' order.id %}"
+   class="btn btn-outline-primary w-100">
+
+    View Details
+
+</a>
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-success">
+
+No Ready Orders
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<hr class="my-5">
+
+
+<h3 class="section-title">
+
+My Deliveries
+
+</h3>
+
+
+<div class="orders-grid">
+
+{% for order in my_orders %}
+
+<div class="order-card">
+
+<h4>
+
+Order #{{ order.id }}
+
+</h4>
+
+<p>
+
+{{ order.restaurant.name }}
+
+</p>
+
+<p>
+
+{{ order.name }}
+
+</p>
+
+<p>
+
+Status
+
+<span class="badge bg-primary">
+
+{{ order.status }}
+
+</span>
+
+</p>
+
+
+<a href="{% url 'delivery_order_detail' order.id %}"
+   class="btn btn-primary w-100">
+
+    View Details
+
+</a>
+</div>
+
+{% empty %}
+
+<div class="alert alert-info">
+
+No Deliveries Yet
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}
